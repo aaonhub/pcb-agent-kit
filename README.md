@@ -1,5 +1,10 @@
 # pcb-agent-kit
 
+> [!WARNING]
+> **Draft for review.** The [safety review](docs/reviews/kit-convergence-2026-12/SUMMARY.md) did not converge.
+> [172 findings](docs/reviews/kit-convergence-2026-12/loop3-non-fixed.md) still need human review.
+> Do not use this draft to authorize fabrication, assembly, first power or battery connection.
+
 **Checks and agent skills for the part of PCB work that breaks boards: design review, assembly and first power-up.**
 
 Most AI tools for electronics help an agent *draw* a board. This kit helps an agent (or a person) *catch common board-killing mistakes and check key invariants* before money and parts are spent, and bring a board up without smoke. It has three parts:

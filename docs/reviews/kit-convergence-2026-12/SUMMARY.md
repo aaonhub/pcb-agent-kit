@@ -53,3 +53,14 @@
 1. **Review and approve non-FIXED canonicals:** See [loop3-non-fixed.md](loop3-non-fixed.md) for all 172 Loop-3 canonical blocking items (25 `CRITICAL DISPUTED`, 39 `MAJOR DISPUTED`, 108 `MAJOR LIMITATION`). Every `CRITICAL DISPUTED` item represents either a documented heuristic/design-contract boundary (e.g., plaintext TOML log vs cryptographic tamper-proofing, unannotated `Vref` absent from netlists, heuristic `guide_lint` scope) or a packet-split artifact.
 2. **Post-fix convergence:** Because Loop 3 landed 638 fixes after Loop 3 ran (`CV005`), start a fresh `pcbkit converge init` on the stabilized files (with `artifact-sha256.txt` hashes) before a release. The [review standard](../../convergence-review.md) requires two consecutive clean loops on unchanged files.
 3. **Artifact digests:** Final post-Loop-3 SHA-256 digests for the checklist and all 34 reviewed files are recorded in [artifact-sha256.txt](artifact-sha256.txt).
+
+## Verify the reviewed files
+
+The [initial public snapshot](https://github.com/aaonhub/pcb-agent-kit/tree/89ba2a212d3d4c0ac608138ec04aca84565d7a40) preserves all 35 recorded digests.
+The subsequent README change adds a draft warning. To check the original files from the repository root, run
+
+```sh
+git worktree add --detach ../pcbkit-review 89ba2a212d3d4c0ac608138ec04aca84565d7a40
+(cd ../pcbkit-review && sha256sum -c docs/reviews/kit-convergence-2026-12/artifact-sha256.txt)
+git worktree remove ../pcbkit-review
+```
