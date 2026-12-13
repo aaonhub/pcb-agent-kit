@@ -1,0 +1,7 @@
+{
+  "name": "pcb-agent-kit",
+  "version": "0.1.0",
+  "description": "Skills for PCB design review, assembly and gated first-article bring-up, backed by the pcbkit checkers.",
+  "license": "MIT",
+  "keywords": ["pcb", "kicad", "electronics", "bring-up", "assembly"]
+}

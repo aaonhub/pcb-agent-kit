@@ -1,0 +1,22 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.venv/
+# pcbkit outputs
+review/
+bringup/
+
+# Local credentials and board review records
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+converge-review/
+convergence.toml
+loop-*/
+bringup-log*.toml

@@ -1,0 +1,28 @@
+# Land patterns transcribed from datasheets, in the component's TOP view.
+# pcbkit footprint compares these to the real pads and names the error if they are mirrored or rotated.
+
+[[part]]
+name = "2.5 x 2.0 mm 4-pad oscillator (SiT8008 class)"
+refs = ["Y1"]
+source = "Oscillator datasheet, recommended land pattern, TOP VIEW (pin 1 lower-left, counter-clockwise)"
+view = "top"
+tolerance_mm = 0.05
+pads = [
+  { number = "1", x = -0.85, y = 0.65, w = 1.0, h = 0.9, function = "OE", net = "+3V3" },
+  { number = "2", x = 0.85, y = 0.65, w = 1.0, h = 0.9, function = "GND", net = "GND" },
+  { number = "3", x = 0.85, y = -0.65, w = 1.0, h = 0.9, function = "OUT", net = "CLK_24M" },
+  { number = "4", x = -0.85, y = -0.65, w = 1.0, h = 0.9, function = "VDD", net = "+3V3" },
+]
+
+[[part]]
+name = "SOT-23-5 adjustable LDO"
+refs = ["U1"]
+source = "LDO datasheet, DBV package pin configuration, TOP VIEW"
+view = "top"
+pads = [
+  { number = "1", x = -1.1375, y = -0.95, w = 1.325, h = 0.6, function = "IN" },
+  { number = "2", x = -1.1375, y = 0.0, w = 1.325, h = 0.6, function = "GND" },
+  { number = "3", x = -1.1375, y = 0.95, w = 1.325, h = 0.6, function = "EN" },
+  { number = "4", x = 1.1375, y = 0.95, w = 1.325, h = 0.6, function = "FB" },
+  { number = "5", x = 1.1375, y = -0.95, w = 1.325, h = 0.6, function = "OUT" },
+]

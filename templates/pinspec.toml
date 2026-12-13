@@ -1,0 +1,79 @@
+# Pin spec: land patterns transcribed from manufacturer datasheets.
+# pcbkit footprint compares these with the real pads on the board and names the error
+# when a footprint is mirrored, rotated or has its pad numbers swapped.
+#
+# Coordinates: millimetres in KiCad's footprint frame (+X right, +Y DOWN).
+# Convert Y-up datasheet drawings before writing (y_kicad = -y_datasheet). Keep pin 1 in the
+# datasheet drawing's orientation when the library footprint uses the same zero orientation; if the
+# KiCad library footprint is drawn rotated 90/180/270 degrees relative to the datasheet drawing,
+# FP002 reports the rotation (centroid translation never corrects rotation) — either fix/align the
+# orientation or explicitly rotate the transcribed coordinates to the library's 0-degree frame and
+# record that rotation in `source` (never rotate to hide a mirrored footprint). When rotating by
+# 90 or 270 degrees, also swap rectangular pad `w` and `h`. Because 90/270-degree rotation and
+# single-axis reflection anti-commute, NEVER combine a manual 90/270-degree rotation with
+# `view = "bottom_flip_x"` or `"bottom_flip_y"` — un-mirror a bottom view to `view = "top"` FIRST,
+# then apply any 90/270-degree frame rotation. pcbkit retries around the pad centroid if the
+# footprint anchor is off-centre. Set `view` to tell pcbkit whether you transcribed a top or bottom drawing:
+#   view = "top"            drawing seen from the component side (most recommended land patterns)
+#   view = "bottom_flip_x"  drawing seen from below, folded left-right (x -> -x). pcbkit mirrors X for you.
+#   view = "bottom_flip_y"  drawing seen from below, folded top-bottom (y -> -y). pcbkit mirrors Y for you.
+#   Datasheets fold bottom views either way: check where pin 1 sits in the top and bottom drawings.
+#   NEVER write a bare view = "bottom" (ambiguous: fails closed with FP005 error).
+#   `refs`, when supplied, must be a list (refs = ["U1"]); a malformed spec makes the check exit 2 instead of passing.
+# Parts on the bottom side of the board are handled for you too. Always describe the part itself.
+#
+# One [[part]] block per unique part number / pinout / checked net-set (NOT one per package: two
+# SOT-23-5 parts with different pinouts, identical parts on separate isolated ground domains, or
+# identical regulators connected to different checked input/output nets must have separate [[part]]
+# blocks). Cite manufacturer, exact MPN, datasheet revision, page and recommended land pattern figure
+# in `source` (never copy coordinates back from the KiCad footprint).
+#
+# refs and footprint: give `refs` (preferred for per-MPN / per-net-set isolation), a `footprint` glob, or both.
+# With both, a part must match both. Avoid footprint-only globs when instances sit on different nets or pinouts.
+# function and net: ALWAYS fill `function` on every pin and `net` on key pins (at minimum GND and
+# power) for risky parts (regulators, FETs, oscillators, connectors) so a wrong pinout variant cannot
+# pass on geometry alone. When a board pad lacks KiCad pinfunction metadata (e.g. KiCad 6 or an
+# un-updated PCB), pcbkit emits FP006 (warning on board, info on library); resolve every FP006 warning
+# before release by updating the PCB from the schematic AND verifying ALL distinct signal/power pins
+# (including EN, FB, OE, OUT — not just GND and power) with `net` assertions.
+#
+# tolerance_mm: default 0.05 mm catches transcription/rounding differences on exact land patterns.
+# When checking a manufacturer recommended land pattern against a standard IPC-7351B library
+# footprint, pad toe/heel extensions can legitimately differ: verify the datasheet dimensions and
+# widen tolerance_mm only as needed. Hard validation limits (exit 2 if exceeded):
+#   - tolerance_mm <= 1.0 mm, AND
+#   - tolerance_mm strictly below half the minimum Chebyshev spacing max(|dx|, |dy|) between
+#     any two differently numbered pads (because per-axis tolerance boxes overlap diagonally otherwise).
+#
+# Uncomment and replace ALL placeholder coordinates, refs, nets and source strings below before
+# running `pcbkit footprint` or `pcbkit review`. Leaving this template unedited (all blocks commented
+# out) exits 2 (no [[part]] blocks); once uncommented, verify every field against the real datasheet.
+
+# [[part]]
+# name = "<Manufacturer> <MPN> (<package>, e.g. SOT-23-5 LDO)"
+# refs = ["U1"]                            # only designators with this exact MPN, pinout and checked nets
+# source = "<Manufacturer> <MPN> datasheet rev <X>, page <N>, Recommended Land Pattern, TOP VIEW"
+# view = "top"
+# tolerance_mm = 0.05                      # <= 1.0 mm and < half min Chebyshev pad spacing max(|dx|, |dy|)
+# pads = [
+#   # Transcribe x, y, w, h from the datasheet Recommended Land Pattern (convert Y-up -> +Y down).
+#   # Fill `function` on every pin and `net` on key pins (and on ALL signal pins if resolving FP006).
+#   { number = "1", x = -1.10, y = -0.95, w = 1.10, h = 0.60, function = "IN",  net = "+5V" },
+#   { number = "2", x = -1.10, y = 0.00,  w = 1.10, h = 0.60, function = "GND", net = "GND" },
+#   { number = "3", x = -1.10, y = 0.95,  w = 1.10, h = 0.60, function = "EN",  net = "LDO_EN" },
+#   { number = "4", x = 1.10,  y = 0.95,  w = 1.10, h = 0.60, function = "FB",  net = "LDO_FB" },
+#   { number = "5", x = 1.10,  y = -0.95, w = 1.10, h = 0.60, function = "OUT", net = "+3V3" },
+# ]
+
+# [[part]]
+# name = "<Manufacturer> <MPN> (2.5 x 2.0 mm 4-pad oscillator)"
+# refs = ["Y1"]
+# source = "<Manufacturer> <MPN> datasheet rev <X>, page <N>, Recommended Land Pattern, TOP VIEW (pin 1 lower-left)"
+# view = "top"
+# tolerance_mm = 0.05
+# pads = [
+#   { number = "1", x = -0.85, y = 0.65,  w = 1.00, h = 0.90, function = "OE" },
+#   { number = "2", x = 0.85,  y = 0.65,  w = 1.00, h = 0.90, function = "GND", net = "GND" },
+#   { number = "3", x = 0.85,  y = -0.65, w = 1.00, h = 0.90, function = "OUT" },
+#   { number = "4", x = -0.85, y = -0.65, w = 1.00, h = 0.90, function = "VDD", net = "+3V3" },
+# ]
