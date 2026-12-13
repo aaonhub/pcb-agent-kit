@@ -8,7 +8,10 @@
 2. Write it in `pcbkit/checks/<check>.py`. Give a message that names the refs and nets, and a hint that says what to do.
 3. Add it to `docs/checks.md`.
 4. Add a test in `tests/` that shows it firing on a bad case and staying quiet on a good case. Prefer a small inline fixture. Change the demo board only when the rule needs a whole board.
-5. Run `pytest -q`. Run `pcbkit guide` on `docs/bringup-standard.md` and `templates/assembly-guide.md` if you changed the guide linter. They must stay clean.
+5. Run `pytest -q`.
+6. If you changed the guide linter, run `pcbkit guide` on these files.
+   - `docs/bringup-standard.md` and `examples/demo-board/good/assembly-guide.md` must pass.
+   - `templates/assembly-guide.md` must exit 1 with only GL018. The unfilled template still contains placeholders.
 
 ## Change the demo board
 

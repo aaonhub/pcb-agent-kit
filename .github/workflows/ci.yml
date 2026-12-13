@@ -17,11 +17,20 @@ jobs:
         run: |
           python tools/gen_demo.py
           git diff --exit-code examples/
-      - name: shipped guides pass the guide linter
+      - name: completed guides pass the guide linter
         run: |
           pcbkit guide docs/bringup-standard.md
-          pcbkit guide templates/assembly-guide.md
+          pcbkit guide examples/demo-board/good/assembly-guide.md
+      - name: unfilled assembly template fails only for placeholders
+        run: |
+          status=0
+          pcbkit guide templates/assembly-guide.md --json > template.json || status=$?
+          test "$status" -eq 1
+          jq -e '.errors == 1 and .warnings == 0 and
+            ([.findings[] | select(.severity == "error") | .rule] == ["GL018"])' template.json
       - name: demo review (good passes, buggy fails)
         run: |
           pcbkit review examples/demo-board/good --out /tmp/good
-          ! pcbkit review examples/demo-board/buggy --out /tmp/buggy
+          status=0
+          pcbkit review examples/demo-board/buggy --out /tmp/buggy || status=$?
+          test "$status" -eq 1
