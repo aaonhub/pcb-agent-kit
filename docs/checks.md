@@ -27,6 +27,24 @@ Runs `kicad-cli` ERC and DRC (with `--schematic-parity` when you give both files
 | KC004 | error / warning | installed `kicad-cli` lacks `--refill-zones` (or the probe failed), `.kicad_pcb` fails to parse (fails closed), a non-keepout copper zone (including footprint zones) has no saved per-layer `filled_polygon` on disk, or a saved-on-disk DRC pass (without `--refill-zones`) diverges from the refilled pass due to stale fills (error when the board has copper zones, warning otherwise); refill zones (`B`) and save in KiCad before plotting Gerbers |
 | KC005 | error / warning | `.kicad_pro` (auditing both board and schematic `.kicad_pro` when distinct) sets critical ERC/DRC connectivity or clearance rules to `ignore` or downgrades them to `warning` (error), cannot be read / is malformed (error), sets other rules to `ignore` (warning), or a custom `.kicad_dru` file is present (warning) |
 
+## schematic
+
+`pcbkit schematic board.kicad_sch [--order sheet1,sheet2,...]`
+
+Checks top-level hierarchical KiCad schematics (`.kicad_sch`) against human-readable schematic practices ("Actually Useful Schematics", Andrew Greenberg; Lesson 8 in [docs/lessons.md](lessons.md)). No `kicad-cli` install is needed. Single-sheet schematics with no `(sheet ...)` blocks exit 0 with an info line unless `--order` is passed.
+
+| Rule | Severity | Meaning |
+|---|---|---|
+| SCH000 | error, exit 2 | schematic file missing, unreadable, invalid UTF-8, malformed S-expression, or root expression is not `(kicad_sch ...)` |
+| SCH001 | error | two hierarchical sheet boxes overlap on Page 1 |
+| SCH002 | error | a hierarchical sheet box extends outside printable page borders (10 mm margin) or overlaps the bottom-right title block |
+| SCH003 | error | an inter-sheet hierarchical pin net shared by two or more sub-sheets is disconnected on Page 1 (floating stub-and-label islands instead of point-to-point wires) |
+| SCH004 | error | two distinct inter-sheet hierarchical pin nets share one connected wire component on Page 1 (wire short) |
+| SCH005 | error | sub-sheet `(page N)` instances are missing, duplicated, or not sequential `2..N`, or sheet declaration / page-number order does not match `--order` |
+| SCH006 | error | recognizable power-chain stages (`power-in` -> `charger` -> `reg`/`rails`) do not flow left to right on Page 1, or `power-in` appears after / below the core MCU sheet |
+| SCH007 | warning | 4+ top-level sheets are cramped into < 40% of usable page width (auto-packed narrow column) or every sheet dumps all pins onto a single edge |
+| SCH008 | warning / info | warning: multi-sheet Page 1 has no block-diagram / rail summary text or no graphical flow lines/arrows (`polyline`). Info: single-sheet schematic with no hierarchical sub-sheets |
+
 ## footprint
 
 `pcbkit footprint --pcb board.kicad_pcb --spec pinspec.toml [--lib my.pretty] [--stencil-mm 0.12]`

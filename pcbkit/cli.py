@@ -85,7 +85,7 @@ def _is_generated_md(p: Path) -> bool:
 
 
 _PCBKIT_CHECKS = frozenset({
-    "review", "kicad", "footprint", "bom", "netlint", "bringup", "guide", "gate", "converge",
+    "review", "kicad", "schematic", "footprint", "bom", "netlint", "bringup", "guide", "gate", "converge",
 })
 _KICAD_ERC_KEYS = frozenset({"sheets", "$schema", "coordinate_units", "date", "kicad_version", "source"})
 _KICAD_DRC_KEYS = frozenset({
@@ -120,7 +120,7 @@ def _cleanup_stale_outputs(out: Path) -> None:
     """Remove stale pcbkit-generated outputs from previous review runs without deleting unrelated user files."""
     if not out.is_dir():
         return
-    json_names = ("review.json", "kicad.json", "footprint.json", "bom.json",
+    json_names = ("review.json", "kicad.json", "schematic.json", "footprint.json", "bom.json",
                   "netlint.json", "bringup.json", "guide.json", "erc.json", "drc.json")
     for name in json_names:
         old_p = out / name
@@ -194,7 +194,7 @@ def _find_all_schematics(root: Path, out: Path) -> list[Path]:
 
 def cmd_review(args) -> int:
     """Run every check that has inputs in a project folder and write review/<name>.json + summary.md."""
-    from .checks import bom, bringup, footprint, guide_lint, kicad, netlint
+    from .checks import bom, bringup, footprint, guide_lint, kicad, netlint, schematic
 
     root = Path(args.project)
     as_json = bool(getattr(args, "json", False))
@@ -308,9 +308,9 @@ def cmd_review(args) -> int:
             input_hashes[str(g.relative_to(root))] = _short_sha(g)
 
     # Check if there is anything to run BEFORE cleaning or creating out/
-    will_run = bool(args.kicad or pcb or specs or net or guides or rev.findings)
+    will_run = bool(args.kicad or pcb or sch or specs or net or guides or rev.findings)
     if not will_run:
-        msg = f"nothing to check in {root} (no .kicad_pcb, .net, pinspec*.toml or guide)"
+        msg = f"nothing to check in {root} (no .kicad_pcb, .kicad_sch, .net, pinspec*.toml or guide)"
         if as_json:
             print(json.dumps({"check": "review", "fatal": msg}))
         else:
@@ -338,6 +338,11 @@ def cmd_review(args) -> int:
             skipped.append("kicad (requested, but no .kicad_pcb or .kicad_sch found)")
     else:
         skipped.append("kicad (pass --kicad to run KiCad ERC/DRC)")
+
+    if sch:
+        reports.append(schematic.run(str(sch)))
+    else:
+        skipped.append("schematic (no .kicad_sch found)")
 
     fp_rot_offsets: dict[str, float] = {}
     if pcb or specs:
@@ -480,6 +485,11 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--pcb")
     s.add_argument("--out", default="review")
 
+    s = add_sub(sub, "schematic", parents=[common],
+                help="check top-level KiCad schematic layout, sheet order, inter-sheet wiring, and reader aids")
+    s.add_argument("schematic", help="root .kicad_sch file")
+    s.add_argument("--order", help="optional comma-separated expected sub-sheet names in reading order")
+
     s = add_sub(sub, "footprint", parents=[common], help="footprint lint + pin-spec (datasheet land pattern) check")
     s.add_argument("--pcb")
     s.add_argument("--spec", help="pinspec.toml")
@@ -599,9 +609,12 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.cmd == "review":
             return cmd_review(args)
-        from .checks import bom, bringup, footprint, guide_lint, kicad, netlint
+        from .checks import bom, bringup, footprint, guide_lint, kicad, netlint, schematic
         if args.cmd == "kicad":
             rep = kicad.run(args.sch, args.pcb, args.out)
+        elif args.cmd == "schematic":
+            order = [x.strip() for x in args.order.split(",") if x.strip()] if args.order else None
+            rep = schematic.run(args.schematic, expected_order=order)
         elif args.cmd == "footprint":
             if not args.pcb and not args.spec:
                 raise ValueError("footprint needs --pcb and/or --spec")

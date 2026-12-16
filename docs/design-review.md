@@ -6,7 +6,7 @@ Automated checks cover part of each section. They do not replace the human read.
 
 | Section | What it proves | pcbkit help |
 |---|---|---|
-| A | The build you intend is the build you drew | - |
+| A | The build you intend is the build you drew, and a human can read Page 1 | `schematic` (top-level logical order, power flow, inter-sheet wiring SCH001-SCH008) |
 | B | Power paths are safe in every source combination | `netlint` (decoupling, dividers, programming pins, battery connectors, cold-start enables NL012/NL013, reversed parts NL014) |
 | C | MCU or module pins, straps and firmware agree | `netlint` (EN/RESET pulls NL009, ESP32/S3 straps NL015, I2C pull-ups NL008) |
 | D | Every pad is where the datasheet says | `footprint` (pin specs, lint) |
@@ -30,6 +30,7 @@ Automated checks cover part of each section. They do not replace the human read.
 - [ ] Name the board, enclosure, battery, display and firmware versions. Put the physical faces on one dimensioned drawing.
 - [ ] Compare with the last built revision. List every changed net, connector, polarity, value, footprint and removed feature.
 - [ ] Compare the schematic export with that change list. Explain every extra difference, duplicate reference, hidden power pin and unused pin.
+- [ ] For hierarchical schematics, verify Page 1 reads as a logical left-to-right block diagram (power input -> charger -> regulators across the top, wired inter-sheet pins without floating stubs, sequential page order, and a supply rail min/typ/max table; `pcbkit schematic board.kicad_sch`).
 - [ ] Carry forward every open item from earlier reviews and errata. Unresolved design or safety defects keep the release on HOLD until fixed with evidence; only deferred bench or assembly verification items move into the assembly guide step where they apply.
 - [ ] Confirm exact part numbers and package suffixes for parts you already own.
 

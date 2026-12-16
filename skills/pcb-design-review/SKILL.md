@@ -26,9 +26,10 @@ You are reviewing a board before money is spent. Your job is to find errors and 
    ```sh
    pcbkit review <project-folder> --kicad --out review/
    ```
-   This runs every applicable check (`kicad`, `footprint`, `bom`, `netlint`, `bringup`, `guide`) and writes `review/summary.md` plus one JSON per check. For targeted re-runs of individual checks, run:
+   This runs every applicable check (`kicad`, `schematic`, `footprint`, `bom`, `netlint`, `bringup`, `guide`) and writes `review/summary.md` plus one JSON per check. For targeted re-runs of individual checks, run:
    ```sh
    pcbkit kicad --sch board.kicad_sch --pcb board.kicad_pcb --out review/
+   pcbkit schematic board.kicad_sch > review/schematic.txt
    pcbkit netlint board.net > review/netlint.txt
    pcbkit footprint --pcb board.kicad_pcb --spec pinspec.toml > review/footprint.txt
    pcbkit bom --pcb board.kicad_pcb --bom bom.csv --cpl cpl.csv > review/bom.txt

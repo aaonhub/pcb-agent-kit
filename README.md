@@ -27,6 +27,7 @@ These are the errors that pass ERC and DRC and still kill a board:
 | A regulator with EN floating, a USB-C port with one CC pull-down, I2C with no pull-ups | `pcbkit netlint` |
 | A charger mode pin or regulator enable pulled to a rail that the same part powers, so the board starts in the wrong mode or never starts | `pcbkit netlint` NL012 |
 | ESP32 strapping pins pulled the wrong way, crystal load capacitors that miss the crystal's CL, a regulator with no output capacitor, paste apertures too small for the stencil, tombstone-prone 0402 pads, too few fiducials | `pcbkit netlint` NL015 to NL019, `pcbkit footprint` FP015 to FP019 |
+| A top-level hierarchical schematic that dumps boxes into narrow columns with disconnected pin stubs or backwards power flow | `pcbkit schematic` SCH001 to SCH008 |
 | A build guide that powers up before the short check, or connects a battery with no polarity check | `pcbkit guide` |
 | A bring-up that skips a gate or never re-checks after rework | `pcbkit bringup` + `pcbkit gate` |
 
@@ -59,6 +60,7 @@ pcbkit review examples/demo-board/buggy    # exit 1: planted bugs found
 | Command | What it does |
 |---|---|
 | `pcbkit kicad --sch S --pcb P` | Runs kicad-cli ERC, DRC and schematic parity. Lists every exclusion |
+| `pcbkit schematic board.kicad_sch [--order ...]` | Checks top-level hierarchical schematic logical order, left-to-right power flow, wired inter-sheet pins (no floating stubs), and reader aids |
 | `pcbkit footprint --pcb P --spec pinspec.toml [--stencil-mm 0.12]` | Compares real pads with land patterns transcribed from datasheets. Lints footprints, stencil area ratio, fiducials, tombstone balance and thermal relief |
 | `pcbkit bom --pcb P --bom bom.csv --cpl cpl.csv` | Checks BOM, CPL and board agree: DNP, values, sizes, supplier codes, positions, sides, rotations |
 | `pcbkit netlint board.net` | Netlist rules: decoupling, EN/RESET pulls, circular enables and power sequence, USB-C CC, ESD, feedback dividers, I2C pull-ups, programming pins, battery connectors, ESP32 straps and EN, crystal load caps, regulator caps, USB series resistors |

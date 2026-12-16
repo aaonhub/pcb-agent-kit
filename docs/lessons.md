@@ -78,9 +78,11 @@ Failure signatures for a floating-reference regulator (`LM317` / `AMS1117-ADJ` p
 
 ## 8. Schematics that only a script can read
 
-**What happened.** Generated schematics put net labels on every pin and nothing else. Tools accepted them, but a person could not follow the power path or review it.
+**What happened.** Generated schematics put net labels on every pin and shelf-packed sub-sheet boxes into narrow columns with disconnected pin stubs. Tools accepted them, but a person could not follow the power path or review the hierarchy.
 
-**Rule.** Draw power flow left to right and signal flow in clear groups, with wires where a reader expects them. An agent that writes schematics must make them readable by people, because people do the final review.
+**Rule.** Follow human-readable schematic layout ("Actually Useful Schematics", Andrew Greenberg): make Page 1 a left-to-right block diagram with power flowing left to right across the top (power input -> charger -> regulators -> rails), wire hierarchical sheet pins point-to-point instead of leaving floating stubs, keep sub-sheet page numbers in logical reading order, and include a reading guide and min/typ/max supply rail table. An agent that writes schematics must make them readable by people, because people do the final review.
+
+**Check.** `pcbkit schematic board.kicad_sch [--order ...]` checks Page 1 box overlap and borders (`SCH001`, `SCH002`), real inter-sheet wire connectivity (`SCH003`, `SCH004`), sequential sheet pagination and explicit order (`SCH005`), left-to-right power flow (`SCH006`), cramped single-column shelf-packing (`SCH007`), and top-level reader aids (`SCH008`). `pcbkit review` runs it automatically whenever a `.kicad_sch` is present.
 
 ## 9. Rework without a re-check, coating without cleaning
 
